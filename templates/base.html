@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}Bagetch Scout{% endblock %} · REEFSCAPE 2025</title>
+  <style>
+    :root { --bg:#0f172a; --kart:#1e293b; --cizgi:#334155; --yazi:#e2e8f0; --soluk:#94a3b8; --ana:#14b8a6; --uyari:#f43f5e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--yazi); }
+    nav { display:flex; gap:16px; align-items:center; padding:12px 20px; background:var(--kart); border-bottom:1px solid var(--cizgi); }
+    nav .logo { font-weight:700; color:var(--ana); margin-right:auto; }
+    nav a { color:var(--yazi); text-decoration:none; padding:6px 10px; border-radius:6px; }
+    nav a:hover { background:var(--cizgi); }
+    main { max-width:1000px; margin:0 auto; padding:20px; }
+    h1 { margin-top:0; }
+    a { color:var(--ana); }
+    .kart { background:var(--kart); border:1px solid var(--cizgi); border-radius:10px; padding:16px; margin-bottom:16px; }
+    .kart h2 { margin:0 0 12px; font-size:1.1rem; color:var(--ana); }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:8px; text-align:center; border-bottom:1px solid var(--cizgi); }
+    th { color:var(--soluk); font-weight:600; font-size:.85rem; }
+    td:first-child, th:first-child { text-align:left; }
+    .tablo-kap { overflow-x:auto; }
+    .btn { background:var(--ana); color:#04201d; border:0; border-radius:8px; padding:12px 18px; font-weight:700; font-size:1rem; cursor:pointer; text-decoration:none; display:inline-block; }
+    .btn.kucuk { padding:4px 10px; font-size:.8rem; }
+    .btn.sil { background:var(--uyari); color:white; }
+    .bos { color:var(--soluk); text-align:center; padding:40px 0; }
+    .bildirim { background:#134e4a; border:1px solid var(--ana); padding:12px; border-radius:8px; margin-bottom:16px; }
+  </style>
+  {% block stil %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <span class="logo">🤖 Bagetch Scout</span>
+    <a href="{{ url_for('siralama') }}">Sıralama</a>
+    <a href="{{ url_for('scout') }}">+ Maç Gir</a>
+  </nav>
+  <main>{% block icerik %}{% endblock %}</main>
+</body>
+</html>

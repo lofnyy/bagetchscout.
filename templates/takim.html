@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block baslik %}Takım {{ takim_no }}{% endblock %}
+{% block icerik %}
+<h1>Takım {{ takim_no }}</h1>
+<p><a href="{{ url_for('siralama') }}">← Sıralamaya dön</a></p>
+<div class="kart tablo-kap">
+  <table>
+    <tr>
+      <th>Maç</th><th>Leave</th><th>Auto coral (L1/L2/L3/L4)</th><th>Tele coral (L1/L2/L3/L4)</th>
+      <th>Processor</th><th>Net</th><th>Bitiş</th><th>Defans</th><th>Puan</th><th>Scout</th><th></th>
+    </tr>
+    {% for m in maclar %}
+    <tr>
+      <td>{{ m.mac_no }}</td>
+      <td>{{ "✓" if m.auto_leave else "–" }}</td>
+      <td>{{ m.auto_l1 }}/{{ m.auto_l2 }}/{{ m.auto_l3 }}/{{ m.auto_l4 }}</td>
+      <td>{{ m.tele_l1 }}/{{ m.tele_l2 }}/{{ m.tele_l3 }}/{{ m.tele_l4 }}</td>
+      <td>{{ m.auto_processor + m.tele_processor }}</td>
+      <td>{{ m.auto_net + m.tele_net }}</td>
+      <td>{{ bitis[m.bitis] }}</td>
+      <td>{{ "✓" if m.defans else "–" }}</td>
+      <td><b>{{ m.toplam }}</b> <small style="color:var(--soluk)">({{ m.auto_puan }}+{{ m.tele_puan }}+{{ m.bitis_puan }})</small></td>
+      <td>{{ m.scout or "–" }}</td>
+      <td>
+        <form method="post" action="{{ url_for('sil', kayit_id=m.id) }}" onsubmit="return confirm('Bu maç kaydı silinsin mi?')">
+          <button class="btn kucuk sil">Sil</button>
+        </form>
+      </td>
+    </tr>
+    {% if m.notlar %}
+    <tr><td></td><td colspan="10" style="text-align:left;color:var(--soluk)">📝 {{ m.notlar }}</td></tr>
+    {% endif %}
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

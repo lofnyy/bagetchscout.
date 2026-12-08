@@ -1,28 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sıralama</title>
-</head>
-<body>
-    <h1>Takımların Puan Durumu</h1>
-    <table border="1">
-        <tr>
-            <th>Takım No</th>
-            <th>Toplam Puan</th>
-        </tr>
-        {% for takim in takimlar %}
-        <tr>
-            <td>{{ takim['takim_no'] }}</td>
-            <td>{{ takim['toplam_puan'] }}</td>
-        </tr>
-        {% endfor %}
-    </table>
-
-    <br>
-    <a href="/istatistik">
-        <button>Yeni Maç Ekle</button>
-    </a>
-</body>
-</html>
+{% extends "base.html" %}
+{% block baslik %}Sıralama{% endblock %}
+{% block icerik %}
+<h1>Takım Sıralaması</h1>
+{% if takimlar %}
+<div class="kart tablo-kap">
+  <table>
+    <tr>
+      <th>#</th><th>Takım</th><th>Maç</th><th>Ort. Puan</th><th>Auto</th><th>Teleop</th><th>Bitiş</th>
+      <th>Coral/maç</th><th>Algae/maç</th><th>En iyi</th><th>Derin kafes</th>
+    </tr>
+    {% for t in takimlar %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><a href="{{ url_for('takim', takim_no=t.takim_no) }}"><b>{{ t.takim_no }}</b></a></td>
+      <td>{{ t.mac }}</td>
+      <td><b>{{ t.ort_toplam }}</b></td>
+      <td>{{ t.ort_auto }}</td>
+      <td>{{ t.ort_tele }}</td>
+      <td>{{ t.ort_bitis }}</td>
+      <td>{{ t.ort_coral }}</td>
+      <td>{{ t.ort_algae }}</td>
+      <td>{{ t.en_iyi }}</td>
+      <td>{{ t.derin }}/{{ t.mac }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="kart bos">
+  Henüz maç girilmedi.<br><br>
+  <a class="btn" href="{{ url_for('scout') }}">İlk maçı gir</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block baslik %}Maç Gir{% endblock %}
+{% block stil %}
+<style>
+  .ust { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  label.alan { display:flex; flex-direction:column; gap:4px; color:var(--soluk); font-size:.85rem; }
+  input[type=number], input[type=text], textarea { background:var(--bg); color:var(--yazi); border:1px solid var(--cizgi); border-radius:8px; padding:10px; font-size:1rem; }
+  .sayaclar { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .sayac { background:var(--bg); border:1px solid var(--cizgi); border-radius:8px; padding:10px; text-align:center; }
+  .sayac .ad { font-size:.85rem; color:var(--soluk); margin-bottom:6px; }
+  .sayac .kontrol { display:flex; align-items:center; justify-content:space-between; }
+  .sayac button { width:44px; height:44px; border-radius:8px; border:0; font-size:1.4rem; font-weight:700; cursor:pointer; background:var(--cizgi); color:var(--yazi); }
+  .sayac button.arti { background:var(--ana); color:#04201d; }
+  .sayac input { width:50px; text-align:center; border:0; background:transparent; color:var(--yazi); font-size:1.4rem; font-weight:700; }
+  .secenekler { display:flex; flex-wrap:wrap; gap:8px; }
+  .secenekler label { background:var(--bg); border:1px solid var(--cizgi); border-radius:8px; padding:10px 14px; cursor:pointer; }
+  .secenekler input { margin-right:6px; }
+  .alt { position:sticky; bottom:0; background:var(--kart); border:1px solid var(--cizgi); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+  .alt .puan { font-size:1.3rem; font-weight:700; }
+</style>
+{% endblock %}
+
+{% macro sayac(ad, etiket, puan) %}
+<div class="sayac">
+  <div class="ad">{{ etiket }} <small>({{ puan }} p)</small></div>
+  <div class="kontrol">
+    <button type="button" onclick="degistir('{{ ad }}', -1)">−</button>
+    <input type="number" name="{{ ad }}" id="{{ ad }}" value="0" min="0" max="99" data-puan="{{ puan }}" readonly>
+    <button type="button" class="arti" onclick="degistir('{{ ad }}', 1)">+</button>
+  </div>
+</div>
+{% endmacro %}
+
+{% block icerik %}
+<h1>Maç Gir</h1>
+{% if request.args.kaydedildi %}
+<div class="bildirim">✅ Takım {{ request.args.kaydedildi }} kaydedildi: {{ request.args.puan }} puan</div>
+{% endif %}
+
+<form method="post" id="form">
+  <div class="kart ust">
+    <label class="alan">Takım no <input type="number" name="takim_no" min="1" required autofocus></label>
+    <label class="alan">Maç no <input type="number" name="mac_no" min="1" required
+      value="{{ (request.args.sonraki_mac|int + 1) if request.args.sonraki_mac else '' }}"></label>
+    <label class="alan">Scout adı <input type="text" name="scout" maxlength="40" value="{{ request.args.scout_adi or '' }}"></label>
+  </div>
+
+  <div class="kart">
+    <h2>🟢 Otonom</h2>
+    <div class="secenekler" style="margin-bottom:12px">
+      <label><input type="checkbox" name="auto_leave" id="auto_leave" onchange="hesapla()">Başlangıç bölgesinden çıktı ({{ leave }} p)</label>
+    </div>
+    <div class="sayaclar">
+      {{ sayac('auto_l1', 'Coral L1', auto.auto_l1) }}
+      {{ sayac('auto_l2', 'Coral L2', auto.auto_l2) }}
+      {{ sayac('auto_l3', 'Coral L3', auto.auto_l3) }}
+      {{ sayac('auto_l4', 'Coral L4', auto.auto_l4) }}
+      {{ sayac('auto_processor', 'Algae Processor', auto.auto_processor) }}
+      {{ sayac('auto_net', 'Algae Net', auto.auto_net) }}
+    </div>
+  </div>
+
+  <div class="kart">
+    <h2>🎮 Teleop</h2>
+    <div class="sayaclar">
+      {{ sayac('tele_l1', 'Coral L1', tele.tele_l1) }}
+      {{ sayac('tele_l2', 'Coral L2', tele.tele_l2) }}
+      {{ sayac('tele_l3', 'Coral L3', tele.tele_l3) }}
+      {{ sayac('tele_l4', 'Coral L4', tele.tele_l4) }}
+      {{ sayac('tele_processor', 'Algae Processor', tele.tele_processor) }}
+      {{ sayac('tele_net', 'Algae Net', tele.tele_net) }}
+    </div>
+  </div>
+
+  <div class="kart">
+    <h2>🏁 Bitiş</h2>
+    <div class="secenekler">
+      {% for kod, ad in bitis.items() %}
+      <label><input type="radio" name="bitis" value="{{ kod }}" data-puan="{{ bitis_puan[kod] }}" onchange="hesapla()" {{ 'checked' if kod == 'yok' }}>{{ ad }} ({{ bitis_puan[kod] }} p)</label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="kart">
+    <h2>📝 Notlar</h2>
+    <div class="secenekler" style="margin-bottom:12px">
+      <label><input type="checkbox" name="defans">Defans oynadı</label>
+    </div>
+    <textarea name="notlar" rows="3" maxlength="500" style="width:100%" placeholder="Robot bozuldu mu, hızlı mı, sürücü nasıl…"></textarea>
+  </div>
+
+  <div class="alt">
+    <span>Tahmini puan: <span class="puan" id="toplam">0</span></span>
+    <button class="btn" type="submit">Kaydet</button>
+  </div>
+</form>
+
+<script>
+  const LEAVE = {{ leave }};
+  function degistir(ad, fark) {
+    const kutu = document.getElementById(ad);
+    kutu.value = Math.max(0, Math.min(99, Number(kutu.value) + fark));
+    hesapla();
+  }
+  function hesapla() {
+    let toplam = document.getElementById('auto_leave').checked ? LEAVE : 0;
+    document.querySelectorAll('.sayac input').forEach(k => toplam += Number(k.value) * Number(k.dataset.puan));
+    const bitis = document.querySelector('input[name=bitis]:checked');
+    if (bitis) toplam += Number(bitis.dataset.puan);
+    document.getElementById('toplam').textContent = toplam;
+  }
+</script>
+{% endblock %}
