@@ -30,3 +30,6 @@ python app.py
 ```
 Tarayıcıda `http://localhost:5000` adresini aç. Aynı Wi-Fi'deki telefonlardan
 bilgisayarın IP adresiyle (`http://192.168.x.x:5000`) bağlanabilirsin.
+
+> 💡 İpucu: Her scout bir robotu izlesin; maç bitince formu hemen kaydedin,
+> maç numarası bir sonraki maç için otomatik artar.
